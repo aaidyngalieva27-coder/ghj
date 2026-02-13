@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Kazakhstan Reflection Game</title>
+<style>
+body {
+  font-family: Arial;
+  background: #e6f2ff;
+  text-align: center;
+  padding: 20px;
+}
+.container {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  max-width: 600px;
+  margin: auto;
+}
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  background: #0099cc;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+button:hover {
+  background: #007399;
+}
+input, textarea {
+  width: 80%;
+  padding: 8px;
+  margin: 5px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>🇰🇿 Kazakhstan Reflection Game</h2>
+
+<div id="quiz"></div>
+
+<div id="result" style="display:none;">
+  <h3>Your Score: <span id="score"></span></h3>
+  
+  <input type="text" id="studentName" placeholder="Your Name"><br>
+  <textarea id="feedback" placeholder="What do you think about the game?"></textarea><br>
+  <button onclick="submitResult()">Submit Feedback</button>
+</div>
+</div>
+
+<script>
+
+const questions = [
+{
+question: "What is the capital of Kazakhstan?",
+options: ["Almaty", "Astana", "Shymkent"],
+answer: 1
+},
+{
+question: "Who was the famous Kazakh poet?",
+options: ["Abai Kunanbayev", "Pushkin", "Shakespeare"],
+answer: 0
+},
+{
+question: "What is a traditional Kazakh dwelling?",
+options: ["Yurt", "Castle", "Igloo"],
+answer: 0
+}
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function showQuestion() {
+  const q = questions[currentQuestion];
+  let html = <h3>${q.question}</h3>;
+  
+  q.options.forEach((option, index) => {
+    html += <button onclick="checkAnswer(${index})">${option}</button><br>;
+  });
+  
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function checkAnswer(index) {
+  if(index === questions[currentQuestion].answer){
+    score++;
+  }
+  
+  currentQuestion++;
+  
+  if(currentQuestion < questions.length){
+    showQuestion();
+  } else {
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("result").style.display = "block";
+    document.getElementById("score").innerText = score + " / " + questions.length;
+  }
+}
+
+function submitResult() {
+  const name = document.getElementById("studentName").value.trim();
+  const feedback = document.getElementById("feedback").value.trim();
+
+  if (!name) {
+    alert("Please enter your name");
+    return;
+  }
+
+  fetch("https://script.google.com/macros/s/AKfycbwnFDYjejDZ3U4GZ6l0zstttTS1uha45glWfzvD9BU6oXjFsrp5FyeovnUMKOyOmlc/exec", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name: name,
+      score: score,
+      feedback: feedback
+    })
+  })
+  .then(response => response.text())
+  .then(() => {
+    alert("Thank you! Your result has been saved.");
+  })
+  .catch(error => {
+    alert("Error sending data");
+    console.error(error);
+  });
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
